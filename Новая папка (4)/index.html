@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Города Свердловской области | Уральские жемчужины</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #f0ebe2 0%, #e8e0d4 100%);
+            color: #1e2a2e;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        h1, h2, h3, .city-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #2c3e2f 0%, #1a2a1c 100%);
+            color: white;
+            padding: 64px 0 80px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "⛰️";
+            font-size: 280px;
+            opacity: 0.08;
+            position: absolute;
+            bottom: -40px;
+            right: -40px;
+            pointer-events: none;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        .hero-sub {
+            margin-top: 20px;
+            font-size: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            display: inline-block;
+            padding-top: 16px;
+        }
+
+        .gallery-section {
+            padding: 60px 0 80px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 48px;
+            color: #2c3e2f;
+        }
+
+        .emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 32px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .emoji-card {
+            background: linear-gradient(145deg, #ffffff, #fef8f0);
+            border-radius: 28px;
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(180, 140, 100, 0.2);
+        }
+
+        .emoji-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 25px 40px -12px rgba(0,0,0,0.25);
+            background: linear-gradient(145deg, #ffffff, #fff8ee);
+            border-color: #c4a06a;
+        }
+
+        .city-image {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+            margin: 0 auto 16px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            border: 3px solid #d4b48c;
+        }
+
+        .emoji-card:hover .city-image {
+            transform: scale(1.02);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.2);
+            border-color: #a57c4a;
+        }
+
+        .city-label {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #5a3e2b;
+            margin-top: 8px;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .click-hint {
+            font-size: 0.7rem;
+            color: #aa8a60;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+
+        /* Модальное окно */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #fefaf5;
+            border-radius: 32px;
+            max-width: 750px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.4);
+            animation: slideUp 0.35s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(120deg, #2d3e2a, #1f2f1c);
+            padding: 28px 32px;
+            color: white;
+            border-radius: 32px 32px 0 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modal-header h2 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .modal-header p {
+            font-style: italic;
+            opacity: 0.85;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 24px;
+            top: 24px;
+            font-size: 32px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            opacity: 0.8;
+            transition: 0.2s;
+            z-index: 20;
+        }
+
+        .close-btn:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            padding: 32px;
+        }
+
+        .modal-section {
+            background: #fefaf5;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 24px;
+            border-left: 4px solid #b88b4f;
+        }
+
+        .modal-section h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: #5a3e2b;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-section p {
+            margin-bottom: 12px;
+            line-height: 1.65;
+            color: #2d3e40;
+        }
+
+        .modal-section p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .modal-list li {
+            padding-left: 24px;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .modal-list li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: #b88b4f;
+            font-weight: bold;
+        }
+
+        .info-badge {
+            background: #eef3ea;
+            border-radius: 20px;
+            padding: 16px;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .info-badge strong {
+            color: #7a4c2c;
+        }
+
+        .footer {
+            background: #1e2a1c;
+            color: #ccc;
+            text-align: center;
+            padding: 30px 24px;
+            font-size: 0.9rem;
+            margin-top: 0;
+        }
+
+        @media (max-width: 700px) {
+            .hero h1 { font-size: 2rem; }
+            .section-title { font-size: 1.5rem; }
+            .city-image { width: 100px; height: 100px; }
+            .modal-header h2 { font-size: 1.5rem; }
+            .modal-body { padding: 20px; }
+            .emoji-grid { gap: 20px; grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<section class="hero">
+    <div class="container">
+        <h1>🏔️ Города Свердловской области</h1>
+        <p>Индустриальное сердце Урала, места силы, самоцветы и боевая слава — откройте для себя настоящий характер региона</p>
+        <div class="hero-sub">Нажми на фото любого города — откроется подробная экскурсия ✨</div>
+    </div>
+</section>
+
+<section class="gallery-section">
+    <div class="container">
+        <h2 class="section-title">📸 Выбери город на Урале 📸</h2>
+        <div class="emoji-grid">
+            <div class="emoji-card" data-city="verkhnyaya-pyshma">
+                <img class="city-image" src="images/verkhnyaya-pyshma.jpg" alt="Верхняя Пышма" onerror="this.src='https://placehold.co/200x200/4a6741/white?text=Верхняя+Пышма'">
+                <div class="city-label">Верхняя Пышма</div>
+                <div class="click-hint">👇 нажми на фото</div>
+            </div>
+            <div class="emoji-card" data-city="ekb">
+                <img class="city-image" src="images/ekb.jpg" alt="Екатеринбург" onerror="this.src='https://placehold.co/200x200/5a3e2b/white?text=Екатеринбург'">
+                <div class="city-label">Екатеринбург</div>
+                <div class="click-hint">👇 нажми на фото</div>
+            </div>
+            <div class="emoji-card" data-city="sredneuralsk">
+                <img class="city-image" src="images/sredneuralsk.jpg" alt="Среднеуральск" onerror="this.src='https://placehold.co/200x200/2c5f6e/white?text=Среднеуральск'">
+                <div class="city-label">Среднеуральск</div>
+                <div class="click-hint">👇 нажми на фото</div>
+            </div>
+            <div class="emoji-card" data-city="nizhny-tagil">
+                <img class="city-image" src="images/nizhny-tagil.jpg" alt="Нижний Тагил" onerror="this.src='https://placehold.co/200x200/6b4c3a/white?text=Нижний+Тагил'">
+                <div class="city-label">Нижний Тагил</div>
+                <div class="click-hint">👇 нажми на фото</div>
+            </div>
+            <div class="emoji-card" data-city="rezh">
+                <img class="city-image" src="images/rezh.jpg" alt="Реж" onerror="this.src='https://placehold.co/200x200/8b5a2b/white?text=Реж'">
+                <div class="city-label">Реж</div>
+                <div class="click-hint">👇 нажми на фото</div>
+            </div>
+            <div class="emoji-card" data-city="revda">
+                <img class="city-image" src="images/revda.jpg" alt="Ревда" onerror="this.src='https://placehold.co/200x200/9e6b3e/white?text=Ревда'">
+                <div class="city-label">Ревда</div>
+                <div class="click-hint">👇 нажми на фото</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Модальное окно -->
+<div id="cityModal" class="modal">
+    <div class="modal-content">
+        <button class="close-btn" id="closeModalBtn">&times;</button>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2025 | Города Свердловской области — путешествие по Уралу с душой</p>
+        <p style="margin-top: 10px; font-size: 0.8rem;">Нажми на фото любого города, чтобы увидеть полную экскурсию</p>
+    </div>
+</footer>
+
+<script>
+    // Данные городов для модального окна
+    const citiesData = {
+        'verkhnyaya-pyshma': {
+            name: 'Верхняя Пышма',
+            tagline: '«Город танков и золота» — Уральская Кубинка',
+            sections: [
+                { title: '📜 История города', content: 'Всё началось в 1854 году, когда на этих землях нашли медь. Посёлок Пышминско-Ключевской рос медленно, но настоящий рывок случился в годы Великой Отечественной — сюда эвакуировали заводы из западной части СССР. Однако мировую славу Верхняя Пышма получила благодаря частной коллекции УГМК. Местные шутят: «У нас каждый второй — либо музейный работник, либо металлург». Кстати, здесь до сих пор добывают золото — можно найти старательские артели в окрестностях.' },
+                { title: '🏛️ Главные достопримечательности', content: '• Музейный комплекс «Боевая слава Урала» (УГМК) — 7 гектаров военной истории под открытым небом. Сотни танков, самоходок, ракетных установок. В крытых павильонах — трофейная техника вермахта. Жемчужина коллекции — немецкий «Тигр», один из трёх в мире на ходу! Вы можете залезть на большинство экспонатов.\n• Музей автомобильной техники УГМК — более 500 идеально отреставрированных автомобилей. «Победы», «Чайки», американские маслкары 60-х. Отдельный зал с правительственными лимузинами — «Кадиллак» Ленина.\n• Храм Успения Пресвятой Богородицы — белокаменный шедевр в неорусском стиле, внутри — уникальная мозаика и иконостас из итальянского мрамора.\n• Парк «Петровский» — тихая прогулка по набережной Верхнепышминского пруда.' },
+                { title: '💬 Местная легенда', content: 'Говорят, что под землёй Верхней Пышмы до сих пор есть нетронутые золотые жилы. Старатели иногда находят золотые самородки в окрестных речках — но это уже нелегально. А ещё здесь ночью, говорят, слышен гул танковых моторов из музея — будто призраки экипажей проверяют технику.' },
+                { title: '📍 Практические советы', content: 'Как добраться: электричка от Екатеринбурга до станции «Верхняя Пышма» — 20 минут. Лучшее время: круглый год. Совет: попробуйте «танковый бургер» в кафе при музее.' }
+            ]
+        },
+        'ekb': {
+            name: 'Екатеринбург',
+            tagline: 'Столица Урала — город заводов, конструктивизма и граница Европы с Азией',
+            sections: [
+                { title: '📜 История города', content: 'Екатеринбург основан в 1723 году по указу Петра I как город-завод. Именно здесь ковалась мощь империи — медь, чугун, золото. В XX веке город стал «Красным Чикаго» — столицей советского конструктивизма. Здесь расстреляли последнего русского императора, а в 90-е пережил бурные времена «дикого капитализма». Сегодня это современный мегаполис с населением 1.5 млн человек, четвёртый по величине город России.' },
+                { title: '🏛️ Главные достопримечательности', content: '• Плотинка (Исторический сквер) — место, где всё началось. Старая плотина 1723 года, памятник основателям Татищеву и де Геннину. Потрите монетку на портфеле Татищева — к богатству.\n• Храм-на-Крови — построен на месте дома Ипатьева, где расстреляли царскую семью. Нижний храм с подлинными арками того самого подвала.\n• Улица Вайнера (Уральский Арбат) — пешеходная улица с купеческими особняками и знаменитыми скульптурами.\n• Ельцин Центр — музей о 90-х, арт-галерея и смотровая площадка на крыше.\n• Небоскреб «Высоцкий» — 52 этажа, 186 метров, вид на весь город.\n• Граница Европа-Азия — классическое фото одной ногой в двух частях света.' },
+                { title: '🎨 Архитектура и искусство', content: 'Екатеринбург — мировая столица конструктивизма. «Городок чекистов», «Белая башня», «Дом печати» — шедевры авангарда 1920-30х. В городе работает десяток театров, включая знаменитый оперный. Уличное искусство процветает — сотни муралов на фасадах домов.' },
+                { title: '📍 Практические советы', content: 'Маршрут на 2 дня: День 1 — Плотинка, Храм-на-Крови, Вайнера. День 2 — Ельцин Центр, Высоцкий, граница Европа-Азия. Что попробовать: уральские пельмени в «Дымов №1». Совет: билеты в Ельцин Центр покупайте онлайн.' }
+            ]
+        },
+        'sredneuralsk': {
+            name: 'Среднеуральск',
+            tagline: '«Город у лавандового озера» — молодой и фотогеничный спутник',
+            sections: [
+                { title: '📜 История города', content: 'Среднеуральск — самый молодой город в нашей подборке. Он вырос вокруг Среднеуральской ГРЭС, построенной в 1930-х годах. Долгое время это был закрытый посёлок энергетиков. Сегодня это тихий, уютный спутник Екатеринбурга и Верхней Пышмы, который неожиданно стал туристической точкой на карте — благодаря лавандовым полям и бирюзовым карьерам.' },
+                { title: '🏛️ Главные достопримечательности', content: '• Лавандовая ферма «Прованс» — в июле-августе здесь цветут фиолетовые поля! Пахнет невероятно, фотографии получаются будто в Альпах. Можно продегустировать лавандовый чай и лавандовое мороженое.\n• Озеро Таватуй — чистейшая вода, живописные острова. Закаты на озере — отдельный вид искусства.\n• Храм Александра Невского — нарядный красно-белый храм с синими куполами.\n• Шарташский гранитный карьер — бирюзовая вода в скалах. Место силы, но осторожно — очень холодно!' },
+                { title: '💜 Местная фишка', content: 'Каждый год в июле здесь проходит «День лаванды» — ярмарка, мастер-классы по флористике, дегустации. Местные жители говорят, что лаванда на Урале получилась даже ароматнее, чем в Провансе — из-за контраста температур.' },
+                { title: '📍 Практические советы', content: 'Как добраться: электричка от Екатеринбурга до станции «Среднеуральск» — 25 минут. Лаванда цветёт с середины июля до конца августа. Совет: приезжайте на ферму к 9 утра — меньше людей и мягкий свет для фото.' }
+            ]
+        },
+        'nizhny-tagil': {
+            name: 'Нижний Тагил',
+            tagline: 'Родина знаменитых танков и подносного промысла',
+            sections: [
+                { title: '📜 История города', content: 'Нижний Тагил — один из старейших горнозаводских городов Урала, основан в 1722 году Демидовыми. Именно здесь выплавили первый российский чугун, а в XX веке создали легендарный танк Т-34. Сегодня это город-завод, где производят современные «Арматы», но при этом бережно хранят традиции — знаменитые тагильские подносы расписывают вручную уже 250 лет.' },
+                { title: '🏛️ Главные достопримечательности', content: '• Музей бронетанковой техники Уралвагонзавода — уникальная коллекция от Т-34 до современных машин.\n• Лисьинская башня — символ города на горе Лисьей, откуда открывается панорама.\n• Завод-музей истории горнозаводского дела — старый доменный цех и плотина XVIII века.\n• Музей подносного промысла — можно не только посмотреть, но и попробовать расписать свой поднос.\n• Гора Белая — горнолыжный курорт и смотровая площадка.' },
+                { title: '🎨 Искусство и ремесла', content: 'Тагильская роспись по металлу — бренд, известный во всём мире. Каждый год проходит фестиваль «Тагильский поднос», куда съезжаются мастера со всей России. Говорят, что настоящий тагильский поднос можно узнать по особому блеску — секрет краски передаётся из поколения в поколение.' },
+                { title: '📍 Практические советы', content: 'Как добраться: поезд «Ласточка» от Екатеринбурга — 1.5 часа. Лучшее время: круглый год. Совет: зайдите в ресторан «Демидов» — уральская кухня в историческом интерьере.' }
+            ]
+        },
+        'rezh': {
+            name: 'Реж',
+            tagline: '«Город самоцветов» — царство яшмы, родонита и малахита',
+            sections: [
+                { title: '📜 История города', content: 'Реж основан в 1773 году при строительстве железоделательного завода. Но настоящую славу городу принесли самоцветы. В окрестностях добывают яшму, родонит, малахит — всё, чем славится Урал. В XIX веке местные камни украшали интерьеры Зимнего дворца и Эрмитажа.' },
+                { title: '🏛️ Главные достопримечательности', content: '• Музей камня — сердце Режа. Тысячи образцов: от маленьких агатов до гигантских кристаллов кварца. Обязательно купите что-то на память — настоящие уральские самоцветы.\n• Шайтанский пруд — «Уральская Швейцария» за холмистый рельеф и сосны на скалах.\n• Гора Шайтан — легендарное место добычи яшмы. Ищите кварцевые прожилки в камнях.\n• Парк сказов — скульптуры Хозяйки Медной горы и Данилы-мастера из местного камня.' },
+                { title: '💎 Легенды и промыслы', content: 'В Реже до сих пор живут потомственные камнерезы. Говорят, что если долго смотреть на яшму, можно увидеть в ней уральские горы. А ещё местные верят, что родонит приносит удачу в любви. Каждый год в городе проходит фестиваль «Самоцветная мозаика».' },
+                { title: '📍 Практические советы', content: 'Как добраться: электричка от Екатеринбурга до станции «Реж» — 3 часа. Музей камня работает ежедневно, кроме понедельника. Что купить: небольшие украшения из яшмы, шкатулки ручной работы.' }
+            ]
+        },
+        'revda': {
+            name: 'Ревда',
+            tagline: '«У ворот Магнитки» — индустриальная романтика у подножия горы Волчихи',
+            sections: [
+                { title: '📜 История города', content: 'Ревда основана в 1734 году как поселение при Ревдинском железоделательном заводе. Название получила от реки Ревды — по легенде, вода в ней так шумела на порогах, что «ревела». В годы войны здесь выпускали снаряды для танков, а сегодня город — дом для одного из крупнейших медеплавильных заводов.' },
+                { title: '🏛️ Главные достопримечательности', content: '• Гора Волчиха (536 м) — подъём по лестнице около 40 минут. Награда — невероятная панорама: Ревда, Первоуральск, Екатеринбург вдалеке и леса.\n• Старо-Ревдинский пруд — прогулка по набережной, водонапорная башня XIX века.\n• Металлургический завод (вид с моста) — суровый индустриальный вид: цеха, трубы, дым.\n• Памятник «Ревда — фронту» — танк Т-34 на постаменте.\n• Храм Архистратига Михаила — красивый сине-золотой храм у подножия горы.' },
+                { title: '🌄 Местная легенда', content: 'Говорят, что на вершине Волчихи по ночам иногда видят огоньки — это духи горных мастеров проверяют, не забыли ли люди их ремёсла. А ещё местные уверены: если подняться на гору на рассвете и загадать желание — оно обязательно сбудется.' },
+                { title: '📍 Практические советы', content: 'Как добраться: электричка от Екатеринбурга до станции «Ревда» — 1 час. Лучшее время: май–сентябрь. Совет: берите удобную обувь, воду и ветровку — на вершине ветрено.' }
+            ]
+        }
+    };
+
+    const modal = document.getElementById('cityModal');
+    const modalContent = document.getElementById('modalContent');
+    const closeBtn = document.getElementById('closeModalBtn');
+
+    function openModal(cityId) {
+        const city = citiesData[cityId];
+        if (!city) return;
+
+        let html = `
+            <div class="modal-header">
+                <h2>${city.name}</h2>
+                <p>${city.tagline}</p>
+            </div>
+            <div class="modal-body">
+        `;
+        
+        city.sections.forEach(section => {
+            let formattedContent = section.content;
+            if (formattedContent.includes('•')) {
+                const items = formattedContent.split('\n').filter(line => line.trim().startsWith('•'));
+                if (items.length > 0) {
+                    let listHtml = '<ul class="modal-list">';
+                    items.forEach(item => {
+                        listHtml += `<li>${item.replace('•', '').trim()}</li>`;
+                    });
+                    listHtml += '</ul>';
+                    const textBefore = formattedContent.split('\n').filter(line => !line.trim().startsWith('•')).join('\n');
+                    html += `
+                        <div class="modal-section">
+                            <h3>${section.title}</h3>
+                            ${textBefore ? `<p>${textBefore}</p>` : ''}
+                            ${listHtml}
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="modal-section">
+                            <h3>${section.title}</h3>
+                            <p>${formattedContent}</p>
+                        </div>
+                    `;
+                }
+            } else {
+                html += `
+                    <div class="modal-section">
+                        <h3>${section.title}</h3>
+                        <p>${formattedContent}</p>
+                    </div>
+                `;
+            }
+        });
+        
+        html += `</div>`;
+        modalContent.innerHTML = html;
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    document.querySelectorAll('.emoji-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const cityId = card.getAttribute('data-city');
+            openModal(cityId);
+        });
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+    });
+</script>
+</body>
+</html>
